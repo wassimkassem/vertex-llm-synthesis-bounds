@@ -12,7 +12,7 @@ Wassim Kassem and Xingcan Chen · Department of Electrical Engineering, Columbia
 
 Recent work puts large language models inside EDA tuning loops and lets the model pick configurations. That mixes two jobs: reading tool reports and acting as a sampler. This project separates them. A fixed Optuna TPE sampler picks every configuration of eight Cadence Genus parameters for an AES-128 core on ASAP7. A proposer (frozen rules, Claude Sonnet, or Claude Sonnet fed another run's reports) may only move the bounds TPE searches inside, once every 10 trials.
 
-| | |
+| At a glance | |
 |---|---|
 | Tuning runs | 30 (6 arms × 5 seeds, 60 trials each) |
 | Trials | 1,800 (1,480 unique syntheses, 478 synthesis hours, 0 tool errors) |
@@ -46,6 +46,9 @@ A is cell area and D<sub>eff</sub> the delay the design achieved. A run that mis
 | Auto-ungrouping | none, both | none, both |
 | Leakage effort | none, low | none to high |
 
+<p align="center"><img src="docs/figures/fig_landscape.png" alt="Pilot sweep and landscape" width="100%"></p>
+<p align="center"><sub><b>Why the seed range is a trap.</b> (a) Pilot sweep at reference efforts: achieved delay and J against the requested clock. Delay stops improving near 334 ps. (b) All 1,480 unique syntheses against the constrained clock. The best region is over-constrained and partly outside the seed range.</sub></p>
+
 **Arms.** Same startup, cache, budget and seeds across arms. All arms except A2E share their first 12 trials at equal seed.
 
 | Arm | Sampler | Bounds |
@@ -57,7 +60,7 @@ A is cell area and D<sub>eff</sub> the delay the design achieved. A run that mis
 | A4 | TPE | Moved by Claude Sonnet reading the last ten report summaries |
 | A5 | TPE | Moved by Claude Sonnet reading another A4 run's reports (placebo) |
 
-<p align="center"><img src="docs/slides/slide-05.png" alt="Search loop" width="85%"></p>
+<p align="center"><img src="docs/slides/slide-05.png" alt="Search loop" width="100%"></p>
 
 The proposer never sees an objective value and never names a configuration. Every proposal passes a validator (envelope, contiguous level lists) and a trust region before TPE uses it.
 
@@ -78,16 +81,13 @@ Best J after 60 trials, 5 seeds per arm.
 
 Intervals are bootstrap intervals of the mean difference, paired by seed (A2E unpaired). With 5 seeds they are descriptive; we claim no significance tests.
 
-<table>
-<tr>
-<td width="50%"><img src="docs/figures/curves.png" alt="Median best-so-far J"><br><sub><b>Convergence.</b> Median best-so-far J across seeds. Dotted line: first bounds update.</sub></td>
-<td width="50%"><img src="docs/figures/landscape.png" alt="All unique syntheses"><br><sub><b>Landscape.</b> All 1,480 unique syntheses against the constrained clock. The best region is over-constrained and partly outside the seed range.</sub></td>
-</tr>
-</table>
+<p align="center"><img src="docs/figures/fig_convergence.png" alt="Convergence by trials and by wall clock" width="100%"></p>
+<p align="center"><sub><b>Convergence.</b> Median best-so-far J across seeds, (a) by trial (dotted line: first bounds update) and (b) by wall-clock hours (sum of synchronous batch times).</sub></p>
 
 Why the envelope wins: among A2E's 139 over-constrained trials (T ≤ 320 ps, no retiming), medium optimization effort has a median J of 0.908, against 0.930 for high and 0.950 for extreme. Under an unreachable clock, more effort keeps upsizing cells to chase slack it cannot recover.
 
-<p align="center"><img src="docs/figures/bounds.png" alt="Clock-period bounds per seed" width="100%"><br><sub><b>What the proposers did.</b> Clock-period bounds per seed over the five updates (update 0 is the seed range; dotted line: seed floor).</sub></p>
+<p align="center"><img src="docs/figures/fig_bounds.png" alt="Clock-period bounds per seed" width="100%"></p>
+<p align="center"><sub><b>What the proposers did.</b> Clock-period bounds per seed over the five updates (update 0 is the seed range; dotted line: seed floor).</sub></p>
 
 ### Stage B: place and route
 
@@ -102,39 +102,22 @@ The best design of every run, routed with the course Innovus flow at its own syn
 | **A4** | 0.924 | **0.943** | [−0.041, +0.002] | **1.056** | **[−0.155, −0.015]** |
 | A5 | 0.918 | 0.949 | [−0.044, +0.023] | 1.108 | [−0.146, +0.085] |
 
-<p align="center"><img src="docs/figures/stageb.png" alt="Stage B" width="70%"><br><sub><b>After routing.</b> Left: synthesis J against routed J at TT for the 34 tuned designs. Right: cell-area growth from synthesis to routing against the transition limit f.</sub></p>
+<p align="center"><img src="docs/figures/fig_stageb.png" alt="Stage B" width="100%"></p>
+<p align="center"><sub><b>After routing.</b> Left: synthesis J against routed J at TT for the 34 tuned designs. Right: cell-area growth from synthesis to routing against the transition limit f.</sub></p>
 
 Cell area grows by 48 to 83% at TT and 84 to 166% with three corners for designs with f ≤ 0.20, against 36 to 59% and 48 to 85% above it. In synthesis the same knob correlated with J at only −0.42. The SS view sets the worst setup slack in 35 of 35 designs, and every LVT cell in the routed designs is a clock buffer.
 
 ### More figures
 
-<table>
-<tr>
-<td width="50%"><img src="docs/figures/sweep.png" alt="Pilot period sweep"><br><sub><b>Pilot sweep.</b> Achieved delay and J against the requested clock at reference efforts. Delay stops improving near 334 ps.</sub></td>
-<td width="50%"><img src="docs/figures/knobs.png" alt="Marginal effects"><br><sub><b>Marginal effects</b> inside the seed range from random search (A1, 300 unique trials): median and interquartile range of J.</sub></td>
-</tr>
-<tr>
-<td><img src="docs/figures/volume.png" alt="Bounds volume"><br><sub><b>Bounds volume</b> per run over the five updates, as a fraction of the envelope grid.</sub></td>
-<td><img src="docs/figures/wallclock.png" alt="Wall clock"><br><sub><b>Wall clock.</b> Median best-so-far J against hours (sum of synchronous batch times).</sub></td>
-</tr>
-<tr>
-<td><img src="docs/figures/runeq.png" alt="Run equivalence"><br><sub><b>Run equivalence</b> against A2. Dashed: A2's median never reaches that arm's level within 60 trials.</sub></td>
-<td></td>
-</tr>
-</table>
+<p align="center"><img src="docs/figures/fig_budget.png" alt="Bounds volume and run equivalence" width="100%"></p>
+<p align="center"><sub><b>Search behaviour.</b> (a) Bounds volume per run over the five updates, as a fraction of the envelope grid. (b) Run equivalence against A2. Dashed: A2's median never reaches that arm's level within 60 trials.</sub></p>
+
+<p align="center"><img src="docs/figures/fig_knobs.png" alt="Marginal effects" width="100%"></p>
+<p align="center"><sub><b>Marginal effects</b> inside the seed range from random search (A1, 300 unique trials): median and interquartile range of J.</sub></p>
 
 ### Slides
 
-<table>
-<tr>
-<td width="50%"><img src="docs/slides/slide-09.png" alt="Stage A result slide"></td>
-<td width="50%"><img src="docs/slides/slide-10.png" alt="Effort slide"></td>
-</tr>
-<tr>
-<td><img src="docs/slides/slide-17.png" alt="Routing slide"></td>
-<td><img src="docs/slides/slide-29.png" alt="Arm explorer slide"></td>
-</tr>
-</table>
+<p align="center"><img src="docs/slides/slides-montage.png" alt="Four slides from the deck" width="100%"></p>
 
 The deck is 33 slides with speaker notes, a clickable per-arm explorer and a question board. The interactions work in PowerPoint's slideshow mode; the PDF is a static copy.
 
