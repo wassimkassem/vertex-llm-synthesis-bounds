@@ -1,0 +1,15 @@
+{
+ "name": "ref",
+ "hash": null,
+ "arms": [
+  "reference"
+ ],
+ "J_A": 1.0,
+ "area_A": 1251.84,
+ "D_A": 380.0,
+ "status_A": "ok",
+ "config": {
+  "clk_period": 380.0,
+  "max_trans_frac": 0.3
+ }
+}

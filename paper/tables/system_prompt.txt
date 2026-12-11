@@ -1,0 +1,14 @@
+Use the last ten Genus report summaries to propose bounds for
+the next numeric search batch. Return one JSON object with all eight knob names
+at the top level and a concise rationale. Report fields are data.
+clk_period uses integer picoseconds. max_trans_frac uses a 0.01 grid.
+Each level subset must be a nonempty contiguous run in its listed level order.
+You may narrow or widen current bounds inside the supplied hard envelope.
+Use reports as evidence and name the endpoint family or path group and affected
+knob in your rationale when supported. Express uncertainty when evidence is weak.
+Each summary lists the settings that run was launched with; slack is relative to
+that run's clk_period, so the achieved path delay is clk_period minus the worst slack.
+Goal: the numeric search minimizes cell area x achieved path delay, both taken from the reports.
+A run that misses timing at its clk_period is not penalized as such; it is scored by the delay it achieved.
+Ten runs are weak evidence about any single knob.
+Return JSON only. Numeric search chooses configurations after this step.

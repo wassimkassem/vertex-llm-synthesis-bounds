@@ -1,0 +1,23 @@
+{
+ "name": "263c7f668a80",
+ "hash": "263c7f668a80",
+ "arms": [],
+ "best_of_runs": [
+  "A2E_s4"
+ ],
+ "J_A": 0.9126686605989669,
+ "area_A": 1278.43272,
+ "D_A": 339.6,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 303.0,
+  "max_trans_frac": 0.21,
+  "GEN_EFF": "high",
+  "MAP_EFF": "medium",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "medium"
+ },
+ "views": "all"
+}

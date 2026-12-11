@@ -1,0 +1,160 @@
+ref            J_A 1.0000  T 380  arms reference  best_of 
+17037df33f62   J_A 0.8766  T 300  arms A5  best_of A5_s0
+1752500d044d   J_A 0.8769  T 293  arms A5  best_of 
+e699377fe32d   J_A 0.8773  T 293  arms A5  best_of 
+742f181cf89e   J_A 0.8805  T 299  arms A2E  best_of A2E_s2
+36feeb52f714   J_A 0.8879  T 277  arms A2E  best_of A2E_s1
+722c5cfbab9d   J_A 0.8888  T 293  arms A2E  best_of 
+4b5f15fc87b3   J_A 0.8954  T 263  arms   best_of A2E_s3
+0532ed14420f   J_A 0.9025  T 284  arms   best_of A5_s1
+5b48ef835d2e   J_A 0.9080  T 300  arms A1  best_of A1_s2
+ee56dff1c71c   J_A 0.9088  T 295  arms A4  best_of A4_s2
+1cbcd20ab953   J_A 0.9094  T 292  arms   best_of A2E_s0
+67fd125d38bb   J_A 0.9099  T 294  arms A4  best_of A4_s1
+d4a80e18b077   J_A 0.9107  T 294  arms A4  best_of A4_s0
+263c7f668a80   J_A 0.9127  T 303  arms   best_of A2E_s4
+b5a459cc6fea   J_A 0.9138  T 304  arms A1  best_of A1_s3
+b959c9de1626   J_A 0.9139  T 341  arms A1  best_of A1_s0
+8391558234f8   J_A 0.9151  T 300  arms A3  best_of A3_s3
+03d0f9133d83   J_A 0.9156  T 300  arms A2  best_of A2_s1
+84c258a986c3   J_A 0.9172  T 300  arms A3  best_of 
+ed5ca82d2b8f   J_A 0.9193  T 300  arms A2  best_of 
+b6ac48f4bc7a   J_A 0.9208  T 299  arms A3  best_of 
+bc6155248770   J_A 0.9212  T 306  arms A2  best_of A2_s0
+c1394ac92783   J_A 0.9216  T 341  arms   best_of A1_s1
+0b133ccf1a53   J_A 0.9223  T 300  arms   best_of A2_s2
+e31c50866cf4   J_A 0.9228  T 300  arms   best_of A3_s0
+e7ea865362c9   J_A 0.9229  T 300  arms   best_of A2_s3
+0176d34a0da8   J_A 0.9230  T 305  arms   best_of A1_s4
+7d93df02ec3c   J_A 0.9270  T 306  arms   best_of A3_s2
+d1980cf149c3   J_A 0.9429  T 403  arms   best_of A2_s4,A4_s4
+22f100b5617d   J_A 0.9470  T 308  arms   best_of A4_s3
+2c2d24c98f46   J_A 0.9540  T 320  arms   best_of A5_s2
+06d56dfb3f16   J_A 0.9547  T 329  arms   best_of A3_s1
+95d637cda4e0   J_A 0.9626  T 414  arms   best_of A3_s4
+34 designs (15 new) -> /user/stud/fall26/wkk2104/stageb/selection.json
+34 designs on 12 hosts x 2
+19:06 95d637cda4e0   ok on cadpc08 after 68 min
+19:43 e31c50866cf4   ok on cadpc08 after 104 min
+21:04 0532ed14420f   ok on cadpc03 after 185 min
+21:05 0b133ccf1a53   ok on cadpc14 after 187 min
+21:06 06d56dfb3f16   ok on cadpc15 after 187 min
+21:13 2c2d24c98f46   ok on cadpc09 after 194 min
+21:27 0176d34a0da8   ok on cadpc10 after 209 min
+21:32 1cbcd20ab953   ok on cadpc13 after 214 min
+21:33 7d93df02ec3c   ok on cadpc14 after 215 min
+21:35 4b5f15fc87b3   ok on cadpc03 after 217 min
+21:39 d1980cf149c3   ok on cadpc05 after 221 min
+21:41 263c7f668a80   ok on cadpc13 after 223 min
+21:55 22f100b5617d   ok on cadpc09 after 237 min
+22:51 e7ea865362c9   ok on cadpc10 after 293 min
+22:56 c1394ac92783   ok on cadpc05 after 298 min
+SUMMARY 34 ok of 34
+22:58 67fd125d38bb   views ok on cadpc08 after 2 min
+22:58 263c7f668a80   views ok on cadpc08 after 2 min
+23:00 e31c50866cf4   views ok on cadpc08 after 2 min
+23:00 e7ea865362c9   views ok on cadpc08 after 2 min
+23:01 d4a80e18b077   views ok on cadpc11 after 5 min
+23:01 ee56dff1c71c   views ok on cadpc11 after 5 min
+23:01 5b48ef835d2e   views ok on cadpc09 after 5 min
+23:01 0b133ccf1a53   views ok on cadpc21 after 5 min
+23:01 17037df33f62   views ok on cadpc05 after 5 min
+23:01 e699377fe32d   views ok on cadpc03 after 5 min
+23:01 b5a459cc6fea   views ok on cadpc05 after 5 min
+23:01 1752500d044d   views ok on cadpc14 after 5 min
+23:01 36feeb52f714   views ok on cadpc03 after 5 min
+23:01 4b5f15fc87b3   views ok on cadpc09 after 5 min
+23:01 0532ed14420f   views ok on cadpc16 after 6 min
+23:01 722c5cfbab9d   views ok on cadpc16 after 6 min
+23:01 742f181cf89e   views ok on cadpc15 after 6 min
+23:01 03d0f9133d83   views ok on cadpc14 after 6 min
+23:01 1cbcd20ab953   views ok on cadpc10 after 6 min
+23:01 bc6155248770   views ok on cadpc15 after 6 min
+23:02 b959c9de1626   views ok on cadpc13 after 6 min
+23:02 8391558234f8   views ok on cadpc13 after 6 min
+23:02 84c258a986c3   views ok on cadpc21 after 6 min
+23:02 b6ac48f4bc7a   views ok on cadpc24 after 6 min
+23:02 ed5ca82d2b8f   views ok on cadpc24 after 6 min
+23:02 c1394ac92783   views ok on cadpc10 after 6 min
+23:02 0176d34a0da8   views ok on cadpc08 after 2 min
+23:02 7d93df02ec3c   views ok on cadpc08 after 2 min
+23:06 d1980cf149c3   views ok on cadpc11 after 5 min
+23:06 2c2d24c98f46   views ok on cadpc09 after 5 min
+23:06 06d56dfb3f16   views ok on cadpc21 after 5 min
+23:06 95d637cda4e0   views ok on cadpc05 after 5 min
+23:06 22f100b5617d   views ok on cadpc11 after 5 min
+SUMMARY 34 ok of 34
+wrote /user/stud/fall26/wkk2104/stageb/stageb_results.csv: 34 designs, 34 with route metrics
+ref            J_A 1.0000  T 380  arms reference  best_of 
+17037df33f62   J_A 0.8766  T 300  arms A5  best_of A5_s0
+1752500d044d   J_A 0.8769  T 293  arms A5  best_of 
+e699377fe32d   J_A 0.8773  T 293  arms A5  best_of 
+742f181cf89e   J_A 0.8805  T 299  arms A2E  best_of A2E_s2
+36feeb52f714   J_A 0.8879  T 277  arms A2E  best_of A2E_s1
+722c5cfbab9d   J_A 0.8888  T 293  arms A2E  best_of 
+4b5f15fc87b3   J_A 0.8954  T 263  arms   best_of A2E_s3
+0532ed14420f   J_A 0.9025  T 284  arms   best_of A5_s1
+5b48ef835d2e   J_A 0.9080  T 300  arms A1  best_of A1_s2
+ee56dff1c71c   J_A 0.9088  T 295  arms A4  best_of A4_s2
+1cbcd20ab953   J_A 0.9094  T 292  arms   best_of A2E_s0
+67fd125d38bb   J_A 0.9099  T 294  arms A4  best_of A4_s1
+d4a80e18b077   J_A 0.9107  T 294  arms A4  best_of A4_s0
+263c7f668a80   J_A 0.9127  T 303  arms   best_of A2E_s4
+b5a459cc6fea   J_A 0.9138  T 304  arms A1  best_of A1_s3
+b959c9de1626   J_A 0.9139  T 341  arms A1  best_of A1_s0
+8391558234f8   J_A 0.9151  T 300  arms A3  best_of A3_s3
+03d0f9133d83   J_A 0.9156  T 300  arms A2  best_of A2_s1
+84c258a986c3   J_A 0.9172  T 300  arms A3  best_of 
+ed5ca82d2b8f   J_A 0.9193  T 300  arms A2  best_of 
+b6ac48f4bc7a   J_A 0.9208  T 299  arms A3  best_of 
+bc6155248770   J_A 0.9212  T 306  arms A2  best_of A2_s0
+c1394ac92783   J_A 0.9216  T 341  arms   best_of A1_s1
+0b133ccf1a53   J_A 0.9223  T 300  arms   best_of A2_s2
+e31c50866cf4   J_A 0.9228  T 300  arms   best_of A3_s0
+e7ea865362c9   J_A 0.9229  T 300  arms   best_of A2_s3
+0176d34a0da8   J_A 0.9230  T 305  arms   best_of A1_s4
+7d93df02ec3c   J_A 0.9270  T 306  arms   best_of A3_s2
+d1980cf149c3   J_A 0.9429  T 403  arms   best_of A2_s4,A4_s4
+22f100b5617d   J_A 0.9470  T 308  arms   best_of A4_s3,A5_s3
+2c2d24c98f46   J_A 0.9540  T 320  arms   best_of A5_s2
+06d56dfb3f16   J_A 0.9547  T 329  arms   best_of A3_s1
+95d637cda4e0   J_A 0.9626  T 414  arms   best_of A3_s4
+34 designs (34 new) -> /user/stud/fall26/wkk2104/stageb_tt/selection.json
+34 designs on 12 hosts x 2
+23:56 b959c9de1626   ok on cadpc08 after 50 min
+23:57 b6ac48f4bc7a   ok on cadpc08 after 50 min
+00:44 0b133ccf1a53   ok on cadpc08 after 48 min
+00:57 e31c50866cf4   ok on cadpc08 after 60 min
+01:19 ref            ok on cadpc05 after 133 min
+01:25 b5a459cc6fea   ok on cadpc21 after 138 min
+01:25 0532ed14420f   ok on cadpc16 after 139 min
+01:26 ee56dff1c71c   ok on cadpc14 after 139 min
+01:27 742f181cf89e   ok on cadpc10 after 140 min
+01:27 bc6155248770   ok on cadpc11 after 140 min
+01:28 5b48ef835d2e   ok on cadpc09 after 142 min
+01:29 d4a80e18b077   ok on cadpc09 after 142 min
+01:29 e699377fe32d   ok on cadpc10 after 142 min
+01:35 17037df33f62   ok on cadpc15 after 148 min
+01:35 4b5f15fc87b3   ok on cadpc13 after 148 min
+01:36 67fd125d38bb   ok on cadpc13 after 149 min
+01:37 03d0f9133d83   ok on cadpc03 after 150 min
+01:38 722c5cfbab9d   ok on cadpc24 after 151 min
+01:41 263c7f668a80   ok on cadpc24 after 155 min
+01:44 8391558234f8   ok on cadpc11 after 157 min
+01:44 e7ea865362c9   ok on cadpc08 after 60 min
+01:46 0176d34a0da8   ok on cadpc08 after 50 min
+01:50 ed5ca82d2b8f   ok on cadpc21 after 163 min
+01:52 1752500d044d   ok on cadpc16 after 165 min
+01:54 84c258a986c3   ok on cadpc05 after 167 min
+01:56 1cbcd20ab953   ok on cadpc14 after 170 min
+01:56 36feeb52f714   ok on cadpc15 after 170 min
+02:06 c1394ac92783   ok on cadpc03 after 180 min
+03:27 2c2d24c98f46   ok on cadpc14 after 121 min
+03:29 06d56dfb3f16   ok on cadpc10 after 123 min
+03:33 95d637cda4e0   ok on cadpc11 after 126 min
+03:51 d1980cf149c3   ok on cadpc21 after 147 min
+03:52 7d93df02ec3c   ok on cadpc05 after 152 min
+03:54 22f100b5617d   ok on cadpc16 after 148 min
+SUMMARY 34 ok of 34
+wrote /user/stud/fall26/wkk2104/stageb_tt/stageb_results.csv: 34 designs, 34 with route metrics
+CHAIN_DONE

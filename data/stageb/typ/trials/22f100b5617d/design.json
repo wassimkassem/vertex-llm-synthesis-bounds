@@ -1,0 +1,24 @@
+{
+ "name": "22f100b5617d",
+ "hash": "22f100b5617d",
+ "arms": [],
+ "best_of_runs": [
+  "A4_s3",
+  "A5_s3"
+ ],
+ "J_A": 0.9469828601771877,
+ "area_A": 1344.7134,
+ "D_A": 335.0,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 308.0,
+  "max_trans_frac": 0.19,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "medium",
+  "OPT_EFF": "extreme",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "low"
+ },
+ "views": "typ"
+}

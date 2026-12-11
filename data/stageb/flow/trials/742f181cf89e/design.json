@@ -1,0 +1,21 @@
+{
+ "name": "742f181cf89e",
+ "hash": "742f181cf89e",
+ "arms": [
+  "A2E"
+ ],
+ "J_A": 0.8805444990111398,
+ "area_A": 1209.22146,
+ "D_A": 346.4,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 299.0,
+  "max_trans_frac": 0.27,
+  "GEN_EFF": "high",
+  "MAP_EFF": "high",
+  "OPT_EFF": "medium",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "high"
+ }
+}

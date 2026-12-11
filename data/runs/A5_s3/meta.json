@@ -1,0 +1,113 @@
+{
+ "arm": "A5",
+ "seed": 3,
+ "n": 60,
+ "space": {
+  "clk_period": {
+   "type": "int",
+   "envelope": [
+    240,
+    600
+   ],
+   "seed": [
+    300,
+    460
+   ]
+  },
+  "max_trans_frac": {
+   "type": "pct",
+   "envelope": [
+    5,
+    40
+   ],
+   "seed": [
+    10,
+    30
+   ]
+  },
+  "GEN_EFF": {
+   "type": "ord",
+   "levels": [
+    "low",
+    "medium",
+    "high"
+   ],
+   "seed": [
+    "medium",
+    "high"
+   ]
+  },
+  "MAP_EFF": {
+   "type": "ord",
+   "levels": [
+    "low",
+    "medium",
+    "high"
+   ],
+   "seed": [
+    "medium",
+    "high"
+   ]
+  },
+  "OPT_EFF": {
+   "type": "ord",
+   "levels": [
+    "low",
+    "medium",
+    "high",
+    "extreme"
+   ],
+   "seed": [
+    "high",
+    "extreme"
+   ]
+  },
+  "retime": {
+   "type": "ord",
+   "levels": [
+    false,
+    true
+   ],
+   "seed": [
+    false,
+    true
+   ]
+  },
+  "auto_ungroup": {
+   "type": "ord",
+   "levels": [
+    "none",
+    "both"
+   ],
+   "seed": [
+    "none",
+    "both"
+   ]
+  },
+  "LEAK_EFF": {
+   "type": "ord",
+   "levels": [
+    "none",
+    "low",
+    "medium",
+    "high"
+   ],
+   "seed": [
+    "none",
+    "low"
+   ]
+  }
+ },
+ "A0": 1251.84,
+ "T0": 380.0,
+ "K": 10,
+ "workers": 4,
+ "n_startup": 10,
+ "frozen": true,
+ "mock": false,
+ "timeout_s": 7200,
+ "optuna": "3.3.0",
+ "sdc_version": 2,
+ "provider": "placebo_provider",
+ "shrink_cap": 0.25
+}

@@ -1,0 +1,9 @@
+rvt 19566
+lvt 156
+slvt 0
+other 0
+rvt_cts 0
+lvt_cts 156
+slvt_cts 0
+other_cts 0
+std_cell_area 32902.74432

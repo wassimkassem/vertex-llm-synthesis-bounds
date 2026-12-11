@@ -1,0 +1,24 @@
+{
+ "name": "d1980cf149c3",
+ "hash": "d1980cf149c3",
+ "arms": [],
+ "best_of_runs": [
+  "A2_s4",
+  "A4_s4"
+ ],
+ "J_A": 0.9429114871750889,
+ "area_A": 1113.00804,
+ "D_A": 403.0,
+ "status_A": "ok",
+ "config": {
+  "clk_period": 403.0,
+  "max_trans_frac": 0.3,
+  "GEN_EFF": "high",
+  "MAP_EFF": "medium",
+  "OPT_EFF": "extreme",
+  "retime": false,
+  "auto_ungroup": "none",
+  "LEAK_EFF": "none"
+ },
+ "views": "all"
+}

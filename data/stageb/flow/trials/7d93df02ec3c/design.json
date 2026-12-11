@@ -1,0 +1,23 @@
+{
+ "name": "7d93df02ec3c",
+ "hash": "7d93df02ec3c",
+ "arms": [],
+ "best_of_runs": [
+  "A3_s2"
+ ],
+ "J_A": 0.9269637846353326,
+ "area_A": 1295.02476,
+ "D_A": 340.5,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 306.0,
+  "max_trans_frac": 0.19,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "high",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "none",
+  "LEAK_EFF": "none"
+ },
+ "views": "all"
+}

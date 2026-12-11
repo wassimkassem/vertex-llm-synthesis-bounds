@@ -1,0 +1,25 @@
+{
+ "name": "bc6155248770",
+ "hash": "bc6155248770",
+ "arms": [
+  "A2"
+ ],
+ "best_of_runs": [
+  "A2_s0"
+ ],
+ "J_A": 0.9211590958992574,
+ "area_A": 1279.77408,
+ "D_A": 342.4,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 306.0,
+  "max_trans_frac": 0.23,
+  "GEN_EFF": "high",
+  "MAP_EFF": "high",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "none",
+  "LEAK_EFF": "low"
+ },
+ "views": "typ"
+}

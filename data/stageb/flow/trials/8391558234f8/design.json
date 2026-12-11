@@ -1,0 +1,21 @@
+{
+ "name": "8391558234f8",
+ "hash": "8391558234f8",
+ "arms": [
+  "A3"
+ ],
+ "J_A": 0.9151137524721505,
+ "area_A": 1303.34994,
+ "D_A": 334.0,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 300.0,
+  "max_trans_frac": 0.2,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "high",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "low"
+ }
+}

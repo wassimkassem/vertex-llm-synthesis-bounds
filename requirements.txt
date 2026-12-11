@@ -1,0 +1,4 @@
+matplotlib>=3.8
+# only for re-running the experiments (code/):
+optuna==3.3.0
+anthropic  # A4/A5 only

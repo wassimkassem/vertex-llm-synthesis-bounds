@@ -1,0 +1,25 @@
+{
+ "name": "67fd125d38bb",
+ "hash": "67fd125d38bb",
+ "arms": [
+  "A4"
+ ],
+ "best_of_runs": [
+  "A4_s1"
+ ],
+ "J_A": 0.9098675457978488,
+ "area_A": 1307.22822,
+ "D_A": 331.1,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 294.0,
+  "max_trans_frac": 0.33,
+  "GEN_EFF": "high",
+  "MAP_EFF": "medium",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "low"
+ },
+ "views": "typ"
+}

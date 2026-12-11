@@ -1,0 +1,25 @@
+{
+ "name": "36feeb52f714",
+ "hash": "36feeb52f714",
+ "arms": [
+  "A2E"
+ ],
+ "best_of_runs": [
+  "A2E_s1"
+ ],
+ "J_A": 0.8879228189578625,
+ "area_A": 1212.00624,
+ "D_A": 348.5,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 277.0,
+  "max_trans_frac": 0.26,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "high",
+  "OPT_EFF": "medium",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "medium"
+ },
+ "views": "typ"
+}

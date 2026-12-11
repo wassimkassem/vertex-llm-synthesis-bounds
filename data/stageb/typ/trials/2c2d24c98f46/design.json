@@ -1,0 +1,23 @@
+{
+ "name": "2c2d24c98f46",
+ "hash": "2c2d24c98f46",
+ "arms": [],
+ "best_of_runs": [
+  "A5_s2"
+ ],
+ "J_A": 0.9540107568816598,
+ "area_A": 1352.67408,
+ "D_A": 335.5,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 320.0,
+  "max_trans_frac": 0.22,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "medium",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "none",
+  "LEAK_EFF": "none"
+ },
+ "views": "typ"
+}

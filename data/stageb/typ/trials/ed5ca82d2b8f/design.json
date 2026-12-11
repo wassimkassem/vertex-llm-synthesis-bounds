@@ -1,0 +1,23 @@
+{
+ "name": "ed5ca82d2b8f",
+ "hash": "ed5ca82d2b8f",
+ "arms": [
+  "A2"
+ ],
+ "best_of_runs": [],
+ "J_A": 0.9193212710889571,
+ "area_A": 1317.2301,
+ "D_A": 332.0,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 300.0,
+  "max_trans_frac": 0.19,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "medium",
+  "OPT_EFF": "extreme",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "low"
+ },
+ "views": "typ"
+}

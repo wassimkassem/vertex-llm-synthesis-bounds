@@ -1,0 +1,21 @@
+{
+ "name": "ee56dff1c71c",
+ "hash": "ee56dff1c71c",
+ "arms": [
+  "A4"
+ ],
+ "J_A": 0.9087799961151921,
+ "area_A": 1312.40412,
+ "D_A": 329.4,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 295.0,
+  "max_trans_frac": 0.28,
+  "GEN_EFF": "high",
+  "MAP_EFF": "high",
+  "OPT_EFF": "extreme",
+  "retime": false,
+  "auto_ungroup": "none",
+  "LEAK_EFF": "medium"
+ }
+}

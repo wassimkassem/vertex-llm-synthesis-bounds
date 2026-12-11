@@ -1,0 +1,23 @@
+{
+ "name": "1cbcd20ab953",
+ "hash": "1cbcd20ab953",
+ "arms": [],
+ "best_of_runs": [
+  "A2E_s0"
+ ],
+ "J_A": 0.9094069555593116,
+ "area_A": 1318.51314,
+ "D_A": 328.1,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 292.0,
+  "max_trans_frac": 0.25,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "high",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "none",
+  "LEAK_EFF": "medium"
+ },
+ "views": "all"
+}

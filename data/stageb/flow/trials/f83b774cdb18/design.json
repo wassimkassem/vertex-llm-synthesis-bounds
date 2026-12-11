@@ -1,0 +1,23 @@
+{
+ "name": "f83b774cdb18",
+ "hash": "f83b774cdb18",
+ "arms": [],
+ "best_of_runs": [
+  "A5_s4"
+ ],
+ "J_A": 0.9116895155594126,
+ "area_A": 1306.2951,
+ "D_A": 332.0,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 291.0,
+  "max_trans_frac": 0.28,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "high",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "none",
+  "LEAK_EFF": "low"
+ },
+ "views": "all"
+}

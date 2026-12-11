@@ -1,0 +1,23 @@
+{
+ "name": "722c5cfbab9d",
+ "hash": "722c5cfbab9d",
+ "arms": [
+  "A2E"
+ ],
+ "best_of_runs": [],
+ "J_A": 0.8887890538600863,
+ "area_A": 1237.3317,
+ "D_A": 341.7,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 293.0,
+  "max_trans_frac": 0.26,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "high",
+  "OPT_EFF": "medium",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "low"
+ },
+ "views": "typ"
+}

@@ -1,0 +1,21 @@
+{
+ "name": "e699377fe32d",
+ "hash": "e699377fe32d",
+ "arms": [
+  "A5"
+ ],
+ "J_A": 0.8773494262466702,
+ "area_A": 1196.88678,
+ "D_A": 348.7,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 293.0,
+  "max_trans_frac": 0.27,
+  "GEN_EFF": "high",
+  "MAP_EFF": "high",
+  "OPT_EFF": "medium",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "medium"
+ }
+}

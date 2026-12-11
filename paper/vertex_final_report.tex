@@ -1,0 +1,504 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{booktabs,array,amsmath,amssymb,graphicx,url,multirow}
+\usepackage[table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage[hidelinks]{hyperref}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\input{stats.tex}
+\input{stats2.tex}
+\input{stats3.tex}
+\makeatletter\newcommand{\tinput}[1]{\@@input #1 }\makeatother
+\newcommand{\knob}[1]{\texttt{\detokenize{#1}}}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{5pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{7pt plus 2pt minus 2pt}
+
+\title{When the Search Space Is the Problem:\\ A Controlled Study of LLM-Proposed Bounds for Synthesis-Parameter Tuning}
+\author{\IEEEauthorblockN{Wassim Kassem and Xingcan Chen}
+\IEEEauthorblockA{Department of Electrical Engineering, Columbia University, New York, NY\\ \{wkk2104, xc2807\}@columbia.edu}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Recent work places large language models (LLMs) inside EDA flow-tuning loops but lets the model propose
+configurations, which confounds reading tool reports with acting as a sampler. We isolate the first role. A fixed
+Optuna TPE sampler chooses every configuration of eight Cadence Genus synthesis parameters for an AES core on ASAP7,
+minimizing normalized area $\times$ achieved delay; a proposer may only move the bounds TPE searches inside, every 10
+trials. Under a matched 60-trial budget we compare random search, TPE in an expert seed range, TPE over the full
+envelope, TPE with frozen report-reading rules, TPE with bounds from Claude Sonnet reading the same reports, and a
+placebo that feeds the model another run's reports. Across \nruns{} runs (\ntrials{} trials, \nunique{} unique
+syntheses, \synthhours{} synthesis hours, no tool errors) the dominant effect is the search space: all \nbelowninety{}
+designs with $J<0.90$ use an optimization effort below the expert range, and TPE over the envelope beats TPE in the
+seed range by 0.028 in mean $J$ (3.0\%; 95\% bootstrap interval of the difference [\cilotwoE, \cihitwoE]). The LLM
+widens the clock range on its own but is level with TPE on average, and the rules are worse. The placebo shows that
+the model acts on report content, follows misleading reports, and does not need its own run's reports. Routing \sbn{} netlists at TT and at three corners
+shows the synthesis objective to be a weak proxy (Spearman $\rho=\sbTrhoJ$): routing erases most delay differences, a
+transition limit that synthesis barely penalized drives cell area, and the LLM's designs route best.
+\end{abstract}
+
+\begin{IEEEkeywords}
+design automation, logic synthesis, parameter tuning, Bayesian optimization, large language models
+\end{IEEEkeywords}
+
+\section{Introduction}
+Logic-synthesis parameters interact non-monotonically: an effort setting that recovers timing can inflate area, and
+the coupling depends on the design and the constraint. Industrial practice therefore tunes them with the tool in the
+loop \cite{syntunsys,syntunsys2,flowtune,drills}. Every run also writes reports that a numeric optimizer discards:
+which path groups fail, by how much, at which endpoints and at what area. LLMs can read such reports, and two recent
+systems put a model inside the tuning loop \cite{orfsagent,statetune}. In both, however, the model proposes or selects
+individual configurations, so a gain cannot be attributed to \emph{reading reports} as opposed to \emph{the model
+acting as a sampler}.
+
+This paper separates the two with a strict role split (Fig.~\ref{fig:loop}). A fixed Tree-structured Parzen Estimator
+(TPE) \cite{optuna} chooses every configuration from numbers only. A \emph{bounds proposer} reads the last ten run
+summaries and may only narrow or widen the ranges TPE samples from, inside a hard envelope enforced by the harness.
+Three proposers share this interface: frozen rules written before any production data, an LLM, and the same LLM fed
+another run's reports as a placebo. Two controls without a proposer bracket them: TPE in the expert seed range and
+TPE over the whole envelope.
+
+We ask three questions. \textbf{RQ1:} does report-driven bounding make TPE more sample-efficient under a fixed budget?
+\textbf{RQ2:} is a language model needed, or do simple rules suffice? \textbf{RQ3:} does the model use the content of
+the reports? Our contributions are:
+\begin{itemize}
+\item A controlled six-arm comparison on AES/ASAP7 in Cadence Genus with shared initialization, a shared deterministic
+result cache, matched budgets and fully logged proposer inputs and outputs (Sections~\ref{sec:setup}--\ref{sec:eval}).
+\item The finding that the definition of the search space dominates every proposer: under an over-constrained clock
+the best designs use \emph{lower} optimization effort than an expert would allow (Section~\ref{sec:space}).
+\item A mechanism for why a bounds-only proposer rarely finds this (windows grow homogeneous as TPE converges), and
+a placebo arm and natural replicates showing that the model acts on report content and that its decisions on
+identical evidence vary (Section~\ref{sec:llm}).
+\item A place-and-route check showing where a synthesis-only objective misranks designs (Section~\ref{sec:stageb}).
+\end{itemize}
+
+\section{Related Work}
+\textbf{Parameter tuning without language models.} SynTunSys performs cost-guided scenario selection over synthesis
+parameters and demonstrated systematic exploration on production processors \cite{syntunsys,syntunsys2}. FlowTune
+casts logic optimization as a domain-specific multi-armed bandit \cite{flowtune}, and DRiLLS uses reinforcement
+learning to sequence synthesis transformations \cite{drills}; all treat tool output as a scalar reward, like our A1,
+A2 and A2E arms.
+
+\textbf{Language models in the loop.} ORFS-agent gives an LLM control of an OpenROAD flow with tool use, including
+Gaussian-process surrogates, over 4 and 12 parameters on IBEX, AES and JPEG \cite{orfsagent}. StateTune lets the model
+generate candidates from a typed persistent memory and promotes them with a multi-fidelity GP on Genus and Innovus
+\cite{statetune}. ChipNeMo \cite{chipnemo} and ChatEDA \cite{chateda} adapt LLMs to broader EDA tasks, and
+\cite{llmlogs} studies LLM reading of EDA logs, which motivates our structured summaries. SynAct diagnoses live reports
+of a commercial synthesis tool and issues optimization commands \cite{synact}.
+
+\textbf{Language models and search spaces.} In hyperparameter optimization, LLMs have proposed configurations directly
+\cite{llmhpo}, defined the space a Bayesian optimizer then searches \cite{kannan}, and adapted the space of an
+LLM-assisted TPE sampler during a run \cite{sllmbo}. These works evaluate the LLM against numeric baselines. We restrict
+the model to bounds over a fixed sampler and add a rule arm and a placebo arm, which isolate the effect of the report
+content (positioning table in the supplement).
+
+\section{Experimental Setup}\label{sec:setup}
+
+\subsection{Design, library and constraints}
+We synthesize \knob{aes_cipher_top} (OpenCores AES-128, the design used in \cite{orfsagent,statetune}) with Cadence
+Genus~21.16 on the ASAP7 7.5-track standard-cell library (RVT, TT corner, NLDM) \cite{asap7,asapflows}. The SDC
+constrains one clock of period $T$ with a fixed 38\,ps clock transition, input and output delays of $0.2T$, a
+\knob{BUFx2} driving cell on inputs, a 2\,fF load on outputs and a maximum transition of $f\cdot T$, where $f$ is the
+\knob{max_trans_frac} parameter. Each trial runs \knob{syn_generic}, \knob{syn_map} and \knob{syn_opt} with two
+threads and is stopped after 2\,h.
+
+\subsection{Objective}
+Let $A$ be the cell area and $D_{\mathrm{eff}}$ the smallest period at which the synthesized netlist meets every path
+group. Reg2reg slack moves one-for-one with the period and I/O slack by $1-0.2$, so
+\begin{equation}
+D_{\mathrm{eff}} = \max_{g}\Big(T - \frac{\mathrm{WNS}_g}{k_g}\Big),\quad k_{\mathrm{r2r}}=1,\ k_{\mathrm{in2r}}=k_{\mathrm{r2out}}=0.8 .
+\label{eq:deff}
+\end{equation}
+The objective is
+\begin{equation}
+J = \frac{A}{A_0}\cdot\frac{D_{\mathrm{eff}}}{T_0},\qquad A_0 = 1251.84,\ T_0 = 380\,\mathrm{ps},
+\end{equation}
+with $J=10$ for a tool error. $(A_0,T_0)$ is the reference configuration: course-default efforts at the 380\,ps
+constraint used for this AES in OpenROAD-flow-scripts, so $J<1$ beats the reference. A run that misses its constraint
+is not penalized as such; it is scored by the delay it achieved. Genus is deterministic in our setup: the reference
+rerun reproduced area and cell count exactly.
+
+\subsection{Pilot studies and freeze}
+Two pilots (21 trials) fixed the reference, the constraints and the ranges before any production run.
+The period sweep at reference efforts (supplement, Fig.~S1) shows the structure. The achieved delay stops improving near 334\,ps
+however hard the clock is pushed, and the response is bimodal: an over-constrained optimum near $T=300$\,ps
+($J=0.915$) and a relaxed one near 420\,ps ($J=0.993$), separated by a ridge at 340--360\,ps where the tool misses
+timing without shortening the critical path ($J\approx1.04$). Over-constrained trials took 18--24\,min, relaxed ones
+4--5\,min.
+
+\subsection{Search space}
+Table~\ref{tab:space}. The \emph{seed range} is the expert starting space: the closure period $\pm$20\% and
+default-adjacent efforts. It covers \seedvolpct\% of the envelope grid and contains the reference. The
+\emph{envelope} is a hard limit for every arm. The seed range was frozen as an expert would write it, not to contain
+the pilot optimum.
+
+\begin{table}[t]
+\caption{Search space (Genus attribute in parentheses).}
+\label{tab:space}
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}L{3.2cm}L{1.95cm}L{2.75cm}@{}}
+\toprule
+Parameter & Seed range & Envelope \\
+\midrule
+\knob{clk_period} (ps) & $[300,460]$ & $[240,600]$ \\
+\knob{max_trans_frac} & $[0.10,0.30]$ & $[0.05,0.40]$ \\
+\knob{GEN_EFF} (\knob{syn_generic_effort}) & \{med, high\} & \{low, med, high\} \\
+\knob{MAP_EFF} (\knob{syn_map_effort}) & \{med, high\} & \{low, med, high\} \\
+\knob{OPT_EFF} (\knob{syn_opt_effort}) & \{high, extreme\} & \{low, med, high, extreme\} \\
+\knob{retime} & \{false, true\} & \{false, true\} \\
+\knob{auto_ungroup} & \{none, both\} & \{none, both\} \\
+\knob{LEAK_EFF} (\knob{leakage_power_effort}) & \{none, low\} & \{none, low, med, high\} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Search Framework}\label{sec:framework}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=2.2mm,
+  box/.style={draw, rounded corners=1.5pt, align=center, inner sep=2.0pt, minimum height=4.4mm, text width=56mm},
+  ar/.style={-{Latex[length=1.3mm]}, thick}]
+\node[box, fill=black!6] (run) {\textbf{Genus synthesis} (cache keyed on configuration)};
+\node[box, below=of run] (parse) {\textbf{Parser}: area, per-group WNS/TNS, $D_{\mathrm{eff}}$, worst paths};
+\node[box, below=of parse, fill=blue!6] (prop) {\textbf{Bounds proposer} every 10 trials: rules (A3), LLM (A4), LLM + other run's reports (A5)\\ sees settings + report facts, never $J$};
+\node[box, below=of prop] (val) {\textbf{Validator}: envelope, contiguity, 3 retries, fallback; \textbf{trust region}};
+\node[box, below=of val, fill=orange!9] (tpe) {\textbf{Optuna TPE} over the current bounds; sees $J$ only};
+\draw[ar] (run) -- (parse);
+\draw[ar] (parse) -- node[right=1pt]{last 10 summaries} (prop);
+\draw[ar] (prop) -- node[right=1pt]{bounds} (val);
+\draw[ar] (val) -- (tpe);
+\draw[ar] (parse.west) -- ++(-3.5mm,0) |- node[left=1pt,pos=0.25]{$J$} (tpe.west);
+\draw[ar] (tpe.east) -- ++(3.5mm,0) |- node[right=1pt,pos=0.25]{config} (run.east);
+\end{tikzpicture}
+\caption{Search loop. The proposer never sees an objective value and never names a configuration; the sampler never
+sees report text. A2 and A2E remove the proposer.}
+\label{fig:loop}
+\end{figure}
+
+\subsection{Harness}
+Every parameter is an integer grid inside Optuna (picoseconds, hundredths, or an index into an ordered level list),
+because Optuna~3.3 allows integer ranges to change between trials but not the choices of a categorical. A level
+subset must therefore be a contiguous run of levels. Each run synthesizes batches of four (TPE with constant liar), so every trajectory
+is deterministic for a seed. TPE uses 10 random startup trials, so arms with the same seed share their first 12 trials exactly (verified), except A2E,
+whose startup draws from the envelope. A configuration-addressed cache, shared over NFS by all arms and seeds,
+synthesizes each point once; each arm is still charged the recorded runtime.
+
+\subsection{Bounds proposers}
+After trials 12, 20, 32, 40 and 52 the harness passes the proposer the current bounds and the last 10 trial
+summaries: the settings the run used, status, area, runtime, WNS and TNS per path group, and the five worst violating
+paths with their endpoints. Run settings are included because slack means nothing without the period it was measured
+against. The harness validates the proposal, returns the violation as feedback for up to three retries, and
+otherwise falls back to the seed range. Every attempt is logged.
+
+\textbf{Trust region.} With volume $v(b)$ the fraction of envelope grid points that bounds $b$ allow, an accepted
+proposal $b'$ must satisfy $v(b')\ge\rho\,v(b)$, $\rho=0.25$. Otherwise every bound moves part of the way,
+$b(t)=\mathrm{round}\big(b+t\,(b'-b)\big)$ with the largest $t\in\{0,0.01,\dots,1\}$ that satisfies the cap. It
+applies to all proposer arms and was added after mock runs showed proposers cutting volume by about 100$\times$ in
+one update.
+
+\subsection{Arms}
+\textbf{A1} random search over the seed range. \textbf{A2} TPE over the seed range (numeric control). \textbf{A2E}
+TPE over the envelope (space-size control). \textbf{A3} TPE with rule-based bounds. Rules were written before any
+production data and frozen. With $q=A\cdot D_{\mathrm{eff}}$ computed from the summaries and a 2\% margin: R1 drops
+an end level of an ordered knob whose median $q$ is worse than the rest (at most one per knob per update); R2 moves a
+numeric window to its 25th or 75th percentile toward the half with better median $q$; R3 widens a numeric bound by
+10\% of the envelope when the best trial sits at it. R1 can only remove levels. \textbf{A4} TPE with LLM-proposed
+bounds: Anthropic Messages API, model \knob{claude-sonnet-5-5}, one JSON object with all eight ranges and a
+rationale. The system prompt states the objective, the grids, the contiguity rule and that ten runs are weak
+evidence. \textbf{A5} is A4 with one change: each window of summaries comes from another A4 seed at the same update
+index (donor $(s+1)\bmod 5$), while the run keeps its own bounds. If A4 benefits from reading its own reports, A5
+should lose that benefit.
+
+\section{Evaluation Methodology}\label{sec:eval}
+The budget is $N=60$ Genus trials per run, with 5 updates per proposer run. The primary metric is the best $J$ found.
+Following our proposal, run equivalence compares arm $X$ with A2 through the median best-so-far curves $J^*$:
+\begin{equation}
+S_X(n)=\frac{\min\{m : J^*_{\mathrm{A2}}(m)\le J^*_X(n)\}}{n},
+\end{equation}
+so $S_X(n)>1$ means A2 needs more than $n$ trials to match $X$ at $n$. Arms that share initialization with A2 (A1,
+A3, A4, A5) are compared paired by seed; A2E is compared unpaired. We report 95\% percentile-bootstrap intervals on
+mean differences (10{,}000 resamples). With five seeds per arm these intervals are optimistic and
+descriptive, and we claim no significance. Runs used nine 16-core EE lab hosts shared with other users, one run per
+host; wall-clock figures are sums of synchronous batch times and include that load.
+
+\section{Results}\label{sec:results}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{img/landscape.pdf}
+\caption{All \nunique{} unique syntheses. Runs that miss timing achieve 330--385\,ps (5th--95th percentile); relaxed
+runs meet timing at higher $J$. Shaded: seed range.}
+\label{fig:landscape}
+\end{figure}
+
+\begin{table}[t]
+\caption{Best $J$ after 60 trials (lower is better). Hit: median trial at which the final value was first reached.
+Bottom: mean difference to A2 with 95\% bootstrap interval.}
+\label{tab:arms}
+\centering\scriptsize\setlength{\tabcolsep}{2.0pt}
+\begin{tabular}{@{}llcrrrrrr@{}}
+\toprule
+& Arm & Seeds & Mean & Median & Best & Worst & Hit & CPU\,h \\
+\midrule
+\tinput{tables/arms.tex}
+\bottomrule
+\end{tabular}\\[3pt]
+\begin{tabular}{@{}lccrc@{}}
+\toprule
+Arm & Comparison & $n$ & $\Delta$ mean $J$ & 95\% interval \\
+\midrule
+\tinput{tables/boot.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Overall comparison (RQ1)}
+Tables~\ref{tab:arms}--\ref{tab:seeds} and Fig.~\ref{fig:curves}. TPE over the envelope (A2E, mean \meanAtwoE)
+is the best arm: its worst seed (\worstAtwoE) beats the best A2 seed (\bestAtwo), and its interval against A2
+excludes zero. The second arm whose interval excludes zero is random search (A1, \meanAone): inside the same seed
+range, random sampling beats TPE (\meanAtwo) on paired seeds. The LLM arm A4 (\meanAfour) is level with A2 on
+average, with a large spread (s.d.\ \sdfour): better on \pairfourbetter{} of \pairfourn{} paired seeds, equal on one,
+worse on \pairfourworse. The rule arm A3 (\meanAthree) is worse than A2 on \pairthreeworse{} of \pairthreen{} paired
+seeds; its interval just includes zero. The placebo A5 (\meanAfive, \nAfive{} seeds) is discussed in
+Section~\ref{sec:llm}. Against wall-clock time the ordering holds (supplement, Fig.~S3).
+
+\begin{table}[t]
+\caption{Best $J$ per seed. All arms except A2E share their first 12 trials at equal seed. A5 seed $s$ reads the
+reports of A4 seed $(s+1)\bmod 5$. Bold: best in row.}
+\label{tab:seeds}
+\centering\scriptsize\setlength{\tabcolsep}{3.5pt}
+\input{tables/seeds_table.tex}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{img/curves.pdf}
+\caption{Median best-so-far $J$ across seeds (dotted: first bounds update).}
+\label{fig:curves}
+\end{figure}
+
+\textbf{Efficiency and $N^*$.} Run equivalence is plotted in the supplement (Fig.~S5). It is noisy before trial 30, where medians
+of step functions cross. From trial \ScensAtwoE{} on, A2's median never
+reaches A2E's within the budget; the same holds for A5 from trial \ScensAfive, A4 from \ScensAfour{} and A1 from
+\ScensAone. Our proposed crossover budget $N^*$ (past which $S\le1.05$) is therefore not identifiable within 60 trials: no
+arm had stopped paying when the budget ran out. For
+A3, $S<1$ from trial \SbelowAthree{} on, so the rules never paid. Time to target (supplement, Table~S3) agrees:
+A2E reached $J\le0.92$ in all 5 seeds, A2 in \tttninetwotwo.
+
+
+\subsection{Why the space dominates}\label{sec:space}
+Fig.~\ref{fig:landscape} and the best design of each arm (supplement, Table~S2) locate the good designs. Of the \nbelowninety{} unique designs
+with $J<0.90$, \ninsideninety{} lie inside the seed range. All \outoptninety{} use \knob{OPT_EFF} = medium, below the
+seed's \{high, extreme\}; \outclkninety{} also use a clock below 300\,ps and \outleakninety{} a leakage effort above
+the seed's. Effort is the common factor, not the clock: the best design (A5, $J=\bestAfive$) sits on the 300\,ps seed
+floor with medium effort.
+
+The effort result is counter-intuitive. Among A2E's \nOC{} over-constrained trials ($T\le320$\,ps, no retiming),
+\knob{OPT_EFF} = medium has median $J=\ocoptmedium$, against \ocopthigh{} for high and \ocoptextreme{} for extreme
+(Table~\ref{tab:overcon}). Under an unreachable clock, higher \knob{syn_opt} effort keeps upsizing cells to chase
+slack it cannot recover: medium costs about 7\,ps of median achieved delay and saves about 4\% median area. Leakage
+effort shows no consistent effect in the same trials. An expert writing a seed range around a tight clock raises
+effort, which is the wrong direction for this objective.
+
+\begin{table}[t]
+\caption{A2E over-constrained trials ($T\le320$\,ps, no retiming) by effort level. $\dagger$: outside the seed range.}
+\label{tab:overcon}
+\centering\scriptsize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Knob & Level & $n$ & Median $J$ & Best $J$ & Med.\ $A$ & Med.\ $D$ \\
+\midrule
+\tinput{tables/overcon.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+Inside the seed range, random sampling (A1, \nArandomuniq{} unique trials) shows one strong marginal effect,
+retiming (median $J$ \retimeonmed{} on, \retimeoffmed{} off; supplement, Fig.~S2), and TPE learns to avoid it: after
+startup 1--15\% of its trials retime, against \retimeone\% for random search. Random search still wins in the seed range because TPE concentrates on the 300\,ps floor
+(\failtwo\% of its trials after startup miss timing, against \failone\% for random), while random sampling keeps
+visiting the timing-clean region near 341\,ps, where two A1 seeds ended.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{img/bounds.pdf}
+\caption{Clock-period bounds per seed over the five updates (update 0 = seed range; dotted: seed floor). Final median
+volume: \volfinalthree{} (A3), \volfinalfour{} (A4), \volfinalfive{} (A5) of the envelope, from 0.0289 at the start.}
+\label{fig:bounds}
+\end{figure*}
+
+\subsection{What the proposers did (RQ2, RQ3)}\label{sec:llm}
+\textbf{Rules.} Over \upsthree{} updates R1 fired \fireone{} times, R2 \firetwo{} and R3 \firethree; the trust region
+damped \dampedthree{} updates. The clock floor decides the outcome (Fig.~\ref{fig:bounds}): R3 widened it below
+300\,ps on seeds 0 and 3, which end within 0.2\% of A2 or better, while R2 raised it after a noisy first window on
+seeds 1 (to 325\,ps) and 4 (to 330, then 408\,ps), the two worst A3 runs. R3 widens a bound only when the best trial
+sits on it, so a raised floor never comes back. The rules act on 10-trial noise and cannot add a level.
+
+\textbf{LLM.} All \ratnfour{} A4 rationales compute area $\times$ achieved delay per run, \ratfamfour{} name failing
+endpoint families (the \texttt{sa3x} state registers, retiming registers), all discuss retiming and \ratuncfour{}
+explicitly qualify their confidence. On seeds 0--2 the model lowered the clock floor below 300\,ps on its own
+(\belowcountfour{} of \upsfour{} updates), widened \knob{max_trans_frac} past 0.30 and admitted \knob{LEAK_EFF}
+medium. On seeds 3 and 4 the best trials of the first windows were relaxed designs that met timing; the model followed
+that evidence to a 360--480\,ps window and stayed. Seed 4 ends on the configuration A2 seed 4 reached without a proposer.
+
+\textbf{The unobserved level.} In \upsfour{} A4 updates the model never proposed \knob{OPT_EFF} below high
+(\optmedfour{} proposals), although the level was in the envelope it was shown. Its rationales say why: it keeps knobs
+it has not seen varied (``\emph{GEN\_EFF, MAP\_EFF, OPT\_EFF, auto\_ungroup and LEAK\_EFF were held at one setting in
+all ten runs, so there is no evidence on them}'', A4 s0, update 4) and declines to act on one observation
+(``\emph{OPT\_EFF high looks area-efficient, but it rests on a single run, so I kept extreme}'', A4 s1, update 4). Both
+statements are correct, and both keep it out of the best region. TPE concentrates its samples as it converges, so the
+windows grow homogeneous: the median number of the six categorical knobs held constant across a window is
+\homogfour{} at updates 1--5. A careful proposer that sees only what its sampler chose to run cannot justify a level
+nobody has tried.
+
+\textbf{Placebo and decision variance (RQ3).} A5 seed $s$ keeps its own sampler and bounds but reads the reports of
+A4 seed $s+1$. Its runs follow the donor, not their own trials: every A5 run ends with a clock window within
+\afivedonormax\,ps (summed over both bounds) of its donor's, closer to the donor's than to A4 at the same seed in
+\afivecloser{} of 5 seeds. The test is sharpest on the \afivebasinsplit{} seeds where donor and same-seed A4 ended in
+different basins (distances \afivesplitdist\,ps): seed 2 followed its donor into the relaxed basin (0.9540 against
+0.9088 for A4 seed 2), and seed 4 followed its donor out of it (0.9117 against 0.9429). So the model acts on report
+content, including misleading content, and does not need its own run's reports: another run's windows in the same
+space carry the same information. On average the placebo is level with A4 (\meanAfive{} against \meanAfour).
+
+The placebo also produced \nsameprompt{} natural replicates. At update 1 each A5 run and its donor start from the seed range,
+so they sent the model byte-identical prompts. The \nsameprompt{} pairs of proposals agree on the direction of the
+clock window but differ in \samepromptdiff{} of the eight ranges. The API rejects a temperature setting for this
+model, so this variance cannot be switched off. It matters: at update 4, A5 seed 0 received exactly the window that
+led A4 seed 1 to keep \knob{OPT_EFF} at \{high, extreme\}, and instead ``\emph{replaced extreme with medium to test the
+cheaper direction}''. That run found the best design of the study ($J=\bestAfive$, medium effort at 300\,ps). Across
+all \upsfive{} A5 and \upsfour{} A4 updates, this is one of only \optmedfive{} proposals that opened the lower effort
+level.
+
+\textbf{Cost.} A4 and A5 made \callsfour{} and \callsfive{} calls (no fallbacks; median latency \latfour\,s), against
+2--11\,h of synthesis wall time per run.
+
+\subsection{Place and route (Stage B)}\label{sec:stageb}
+We placed and routed \sbn{} netlists (the best design of every run, the top three of each arm and the reference)
+twice with the course reference flow (Innovus~21.16: floorplan at 30\% density, placement, CTS, routing on M2--M7),
+each at the clock it was synthesized for and with data-path optimization restricted to RVT as in Stage A: once with
+setup and hold at TT only, matching Stage A, and once as shipped, with views at the TT, SS and FF libraries. Every
+LVT cell is a clock buffer from the flow's CTS lists (\sbTlvt{} per design; no SLVT). We apply (\ref{eq:deff}) to the
+routed per-group WNS and normalize to the routed reference of the same campaign,
+$J_B=(A/A_{\mathrm{ref}})\,(D_{\mathrm{eff}}/D_{\mathrm{ref}})$ (Table~\ref{tab:stageb}, Fig.~\ref{fig:stageb}).
+
+\begin{table}[t]
+\caption{Stage B: the best design of every run after place and route, mean over seeds. Interval: difference to A2
+(paired by seed; A2E unpaired). TT: setup and hold at TT only. 3C: the course flow's TT, SS and FF views.}
+\label{tab:stageb}
+\centering\scriptsize\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Arm & $n$ & $J$ (A) & $J_B$ TT & 95\% interval & $J_B$ 3C & 95\% interval \\
+\midrule
+\tinput{tables/stageb.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{img/stageb.pdf}
+\caption{Stage B, \sbntuned{} tuned designs. Left: synthesis $J$ against routed $J_B$ at TT (dotted: routed
+reference). Right: cell-area growth against \knob{max_trans_frac} at TT and with three corners.}
+\label{fig:stageb}
+\end{figure}
+
+\textbf{Routing erases most delay differences.} At TT every design misses its clock after routing, the reference
+included (reg2reg WNS $\sbTwnsref$\,ps at 380\,ps). Routed achieved delays span \sbTDmin--\sbTDmax\,ps, against
+328--414\,ps in synthesis, and their ranks do not follow synthesis ($\rho=\sbTrhoD$). The over-constrained designs
+($T\le320$\,ps) reach \sbTDocmin--\sbTDocmax\,ps, no faster than the two relaxed designs synthesized at 403 and
+414\,ps. $J_B$ therefore follows area, and the synthesis ranking survives only weakly: $\rho=\sbTrhoJ$ over the
+\sbntuned{} tuned designs (\sbFrhoJ{} with three corners). \sbTbeat{} of \sbntuned{} still beat the routed reference at
+TT (\sbFbeat{} with three corners), and the best routed design ($J_B=\sbTbestJ$) is the relaxed A3 design synthesized at
+\sbTbestT\,ps that ranked last of the \sbntuned{} in Stage A.
+
+\textbf{The transition limit.} $\rho(f,J_B)=\sbTrhofJ$ at TT and $\sbFrhofJ$ with three corners. In the \sbnlof{}
+designs with $f\le0.20$, cell area grows by \sbTgrowlo\% at TT (median \sbTgrowlomed) against \sbTgrowhi\% (median
+\sbTgrowhimed) for the rest, and by \sbFgrowlo\% against \sbFgrowhi\% with three corners, where \sbFtranlo{} nets
+still violate the limit after placement against \sbFtranhi{} elsewhere. The SS view sets setup WNS in all \sbviewsn{}
+three-corner designs (reference reg2reg: $\sbrefwnsmax$, $\sbrefwnstyp$ and $\sbrefwnsmin$\,ps at SS, TT and FF), so the
+slow corner amplifies an effect that wires already create at TT. Synthesis saw only a weak version:
+$\rho(f,J)=\sbArhofJ$ among the \sbAnoc{} over-constrained syntheses.
+
+\textbf{Arms after routing.} The proposers moved $f$ in opposite directions: the rules ended with the upper bound
+below 0.30 on \sbthreefdown{} of \sbthreen{} seeds, the model with its lower bound at 0.22 or above on \sbfourfup{} of
+\sbfourn. Seed-paired, A4's designs route best of all arms (\sbpairtypfour{} at TT, \sbpairflowfour{}
+with three corners); against A2 its interval is \sbcitypfour{} at TT and \sbciflowfour{} with three corners. A2E's
+synthesis advantage does not survive routing (\sbpairtyptwoE{} against \sbpairtyptwo{} at TT). Hold is met in every
+TT design, and \sbTdrcclean{} of \sbn{} are free of DRC markers (at most \sbTdrcmax).
+
+\section{Discussion}
+\textbf{RQ1.} On this design, the gain available from moving bounds is almost entirely the gain from leaving the
+expert range, and plain TPE over the envelope collects it without a proposer. A 35-fold larger space did not slow TPE
+down: A2E reached $J\le0.92$ in every seed, by a median of trial \tttmedninetwotwoE. Bounding pays when a space is
+too large to search, which an eight-knob space is not. Stage B qualifies the result: A2E's advantage is a synthesis
+advantage and does not survive routing.
+
+\textbf{RQ2.} The model beats these rules in mean $J$ (\meanAfour{} against \meanAthree) and widened the clock range
+on its own, but both were led into the slow basin by early windows on two of five seeds. Neither beats TPE over the
+full space. After routing, the model's designs hold up best (Section~\ref{sec:stageb}), a side effect of its wider
+transition windows; it never saw routing data.
+
+\textbf{RQ3.} The model reads per-run facts correctly and acts on them: placebo runs follow their donor's
+reports, not their own trials. Our proposed grounding test
+(naming the path group with most negative slack) is uninformative: reg2reg is the worst group in \failrtworfour{} of
+\failsumfour{} failing summaries the model saw.
+
+\textbf{Design implications.} A bounds-only proposer inherits its sampler's blind spots, and a single LLM decision is
+a sample, not a verdict. Three changes follow: keep part of each batch outside the bounds so windows stay diverse;
+give the proposer tool priors (effort and over-constraint interact) and treat untried levels as hypotheses; and query
+the model several times per update and act on agreement. The objective itself should be checked against the
+implementation flow before tuning: here a wire-free $J$ ranks routed designs at $\rho=\sbTrhoJ$ and underweights the
+transition limit.
+
+\textbf{Threats to validity.} \emph{External:} one design, one library. Innovus re-optimizes each netlist toward its own
+clock, so Stage B measures the netlist together with what the router made of it. \emph{Internal:} five seeds per arm; bootstrap
+intervals from five values are optimistic. The trust
+region, the switch from Haiku~4.5 to Sonnet, the removal of temperature and the objective sentence in the prompt were
+fixed before the first A4 run but after the proposal. \emph{Construct:} $J$ rewards over-constraining, and the seed
+range is one expert's choice.
+
+\textbf{Deviations from the proposal.} Envelope $[240,600]$\,ps instead of $[0.8,2.2]\,T_{\mathrm{ref}}$, and
+\knob{auto_ungroup} without \knob{hier}, from pilot data; proposers see run settings. The proposal's rules raised the
+floor on negative slack, which this objective rewards, so they were replaced before production. A2E, A5 and the
+transition-limit analysis were added; the labeling study was dropped as uninformative (one dominant path group).
+
+\section{Conclusion}
+Restricting a tuner's search space is not free. On AES/ASAP7 the expert seed range cost TPE 0.028 in mean $J$ (3.0\%),
+because the best designs combine an over-constrained clock with lower, not higher, optimization effort. An LLM reading
+the reports widened the clock range on its own, which frozen rules rarely did, but it opened the lower effort level
+only \optmedfive{} times in 50 updates, and its decisions vary on identical evidence. The best design of the study came from one of
+those decisions. After place and route the synthesis ranking barely holds ($\rho=\sbTrhoJ$), a transition limit that
+synthesis barely penalized drives area, and the model's designs route best. Future work: a second design, an objective
+measured after routing, proposers that inject exploration and aggregate repeated queries, and the bandit portfolio
+over proposers from our proposal.
+
+\textbf{Contributions.} W.~Kassem: flow bring-up and pilots, harness and cache, arms A1, A2, A2E and A3, A5
+integration, Stage B, production runs, analysis and writing. X.~Chen: LLM proposer and its tests (A4), the placebo
+design (A5), first A3 draft.
+
+\textbf{Artifacts.} Harness, proposers, logs of every trial and model call, Stage B metrics, and the scripts that
+generate every table and figure in this paper are in the project folder.
+
+\begin{thebibliography}{00}
+\scriptsize\setlength{\itemsep}{0pt}
+\bibitem{syntunsys} M. M. Ziegler, H.-Y. Liu, G. Gristede, B. Owens, R. Nigaglioni, and L. P. Carloni, ``A synthesis-parameter tuning system for autonomous design-space exploration,'' in \emph{Proc. DATE}, 2016, pp. 1148--1151.
+\bibitem{syntunsys2} M. M. Ziegler, H.-Y. Liu, and L. P. Carloni, ``Scalable auto-tuning of synthesis parameters for optimizing high-performance processors,'' in \emph{Proc. ISLPED}, 2016, pp. 180--185.
+\bibitem{flowtune} W. Lau Neto, Y. Li, P.-E. Gaillardon, and C. Yu, ``FlowTune: End-to-end automatic logic optimization exploration via domain-specific multi-armed bandit,'' \emph{IEEE TCAD}, vol. 42, no. 6, pp. 1912--1925, 2023.
+\bibitem{drills} A. Hosny, S. Hashemi, M. Shalan, and S. Reda, ``DRiLLS: Deep reinforcement learning for logic synthesis,'' arXiv:1911.04021, 2019.
+\bibitem{orfsagent} A. Ghose, A. B. Kahng, S. Kundu, and Z. Wang, ``ORFS-agent: Tool-using agents for chip design optimization,'' arXiv:2506.08332.
+\bibitem{statetune} K. Li, S. Yao, S. Zheng, and L. Wang, ``StateTune: Transforming LLM-assisted EDA flow tuning into a stateful, closed-loop process,'' arXiv:2608.23601.
+\bibitem{chipnemo} M. Liu \emph{et al.}, ``ChipNeMo: Domain-adapted LLMs for chip design,'' arXiv:2311.00176, 2023.
+\bibitem{chateda} Z. He \emph{et al.}, ``ChatEDA: A large language model powered autonomous agent for EDA,'' arXiv:2308.10204, 2023.
+\bibitem{llmlogs} R. Kanagal, ``LLM-powered EDA log analysis for effective design debugging,'' M.S. thesis, EECS Dept., Univ. of California, Berkeley, Tech. Rep. EECS-2025-48, 2025.
+\bibitem{synact} F. Liu \emph{et al.}, ``SynAct: A reasoning-acting large language model agent for adaptive synthesis optimization,'' arXiv:2608.12751, 2026.
+\bibitem{llmhpo} M. R. Zhang, N. Desai, J. Bae, J. Lorraine, and J. Ba, ``Using large language models for hyperparameter optimization,'' arXiv:2312.04528, 2023.
+\bibitem{kannan} J. Kannan, ``Using language models for software tool configuration,'' arXiv:2312.06121, 2023.
+\bibitem{sllmbo} K. Mahammadli, ``Sequential large language model-based hyper-parameter optimization,'' arXiv:2410.20302, 2024.
+\bibitem{optuna} T. Akiba, S. Sano, T. Yanase, T. Ohta, and M. Koyama, ``Optuna: A next-generation hyperparameter optimization framework,'' in \emph{Proc. ACM SIGKDD}, 2019, pp. 2623--2631.
+\bibitem{asap7} L. T. Clark \emph{et al.}, ``ASAP7: A 7-nm FinFET predictive process design kit,'' \emph{Microelectronics Journal}, vol. 53, pp. 105--115, 2016.
+\bibitem{asapflows} V. Vashishtha, D. M. Harris, S. Dietrich, and Z. Wang, ``Design flows and collateral for the ASAP7 7nm FinFET predictive process design kit,'' in \emph{Proc. IEEE MSE}, 2017, pp. 1--4.
+\end{thebibliography}
+\end{document}

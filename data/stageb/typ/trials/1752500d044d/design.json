@@ -1,0 +1,23 @@
+{
+ "name": "1752500d044d",
+ "hash": "1752500d044d",
+ "arms": [
+  "A5"
+ ],
+ "best_of_runs": [],
+ "J_A": 0.876868487725016,
+ "area_A": 1196.23068,
+ "D_A": 348.7,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 293.0,
+  "max_trans_frac": 0.28,
+  "GEN_EFF": "high",
+  "MAP_EFF": "high",
+  "OPT_EFF": "medium",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "medium"
+ },
+ "views": "typ"
+}

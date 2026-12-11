@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "When the Search Space Is the Problem: A Controlled Study of LLM-Proposed Bounds for Synthesis-Parameter Tuning"
+type: report
+authors:
+  - family-names: Kassem
+    given-names: Wassim
+    affiliation: "Department of Electrical Engineering, Columbia University"
+  - family-names: Chen
+    given-names: Xingcan
+    affiliation: "Department of Electrical Engineering, Columbia University"
+date-released: 2026-12-10
+notes: "Course project report, EECS E6693, Columbia University, Fall 2026."

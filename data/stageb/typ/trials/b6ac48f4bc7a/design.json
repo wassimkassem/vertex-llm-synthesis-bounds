@@ -1,0 +1,23 @@
+{
+ "name": "b6ac48f4bc7a",
+ "hash": "b6ac48f4bc7a",
+ "arms": [
+  "A3"
+ ],
+ "best_of_runs": [],
+ "J_A": 0.9208445541678438,
+ "area_A": 1318.22154,
+ "D_A": 332.3,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 299.0,
+  "max_trans_frac": 0.2,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "high",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "low"
+ },
+ "views": "typ"
+}

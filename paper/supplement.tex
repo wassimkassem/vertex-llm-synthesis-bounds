@@ -1,0 +1,203 @@
+\documentclass[10pt]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}
+\usepackage{booktabs,array,graphicx,longtable,listings,caption,amsmath}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thetable}{S\arabic{table}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\input{stats.tex}
+\input{stats2.tex}
+\input{stats3.tex}
+\makeatletter\newcommand{\tinput}[1]{\@@input #1 }\makeatother
+\lstset{basicstyle=\ttfamily\scriptsize, breaklines=true, columns=fullflexible, frame=single, framerule=0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}
+
+\begin{document}
+\begin{center}
+{\large\bfseries Supplementary Material}\\[2pt]
+{\bfseries When the Search Space Is the Problem: A Controlled Study of LLM-Proposed Bounds for Synthesis-Parameter Tuning}\\[4pt]
+Wassim Kassem and Xingcan Chen, EECS E6693, Columbia University
+\end{center}
+
+Everything here is generated from the same logs as the paper (\nruns{} runs, \ntrials{} trials, \nunique{} unique
+syntheses; \sbn{} routed designs). Scripts: \texttt{analyze.py}, \texttt{analyze\_extra.py}, \texttt{analyze\_stageb.py},
+\texttt{analyze\_supp.py}.
+
+\section*{S1. Positioning}
+\begin{table}[h]
+\centering\small
+\caption{Role of the language model in related tuners.}
+\begin{tabular}{@{}L{3.1cm}L{4.2cm}L{3.4cm}L{2.6cm}@{}}
+\toprule
+Work & LLM role & Numeric search & Attribution controls \\
+\midrule
+SynTunSys, FlowTune, DRiLLS & none & scenarios, bandit, RL & n/a \\
+ORFS-agent & controller; selects tools and configurations & GP invoked by the model & none \\
+StateTune & candidate generator over typed memory & multi-fidelity GP promotion & none \\
+SynAct (2026) & agent issuing synthesis commands from live reports & none (the agent acts) & vs.\ baseline synthesis \\
+LLM HPO (Zhang et al.; Kannan; SLLMBO) & proposes configurations, defines or adapts the search space & none, BO or LLM-assisted TPE & vs.\ numeric baselines \\
+\textbf{This work} & \textbf{bounds only} & \textbf{fixed TPE} & \textbf{rule arm, placebo arm} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S2. Additional figures and the best design per arm}
+\begin{figure}[h]
+\centering
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\textwidth]{img/sweep.pdf}
+\caption{Pilot period sweep at reference efforts (pilot 2, SDC v2). Left: achieved delay $D_{\mathrm{eff}}$ against the
+requested period (dotted: $D_{\mathrm{eff}}=T$); it plateaus near 334\,ps. Right: $J$ (dotted: reference), with an
+over-constrained optimum near 300\,ps, a relaxed one near 420\,ps and a ridge at 340--360\,ps.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\textwidth]{img/knobs.pdf}
+\caption{Marginal effects inside the seed range from random search (A1, \nArandomuniq{} unique trials): median and
+interquartile range of $J$ per level.}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\textwidth]{img/wallclock.pdf}
+\caption{Median best-so-far $J$ against wall-clock hours (sum of synchronous batch times).}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\textwidth]{img/volume.pdf}
+\caption{Bounds volume per run over the five updates, as a fraction of the envelope grid (start: 0.0289).}
+\end{minipage}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\begin{minipage}[t]{0.48\textwidth}\centering
+\includegraphics[width=\textwidth]{img/runeq.pdf}
+\caption{Run equivalence $S_X(n)$ against A2. Dashed: A2's median never reaches arm $X$'s level within 60 trials, so
+$S$ is a lower bound. It is noisy before trial 30, where medians of step functions cross.}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\textwidth}\centering
+\vspace{-1.2in}
+\captionof{table}{Best design per arm. $f$: \texttt{max\_trans\_frac}. $D$: achieved delay (ps).}
+\scriptsize\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lrrlllrrrr@{}}
+\toprule
+Arm & $T$ & $f$ & Gen/Map/Opt & Ret. & Ungr. & Leak & $A$ & $D$ & $J$ \\
+\midrule
+\tinput{tables/bestcfg.tex}
+\bottomrule
+\end{tabular}
+\end{minipage}
+\end{figure}
+
+\begin{table}[h]
+\caption{Search behaviour after the 12 shared startup trials, and time to target (seeds reaching the target, median
+trial in parentheses).}
+\centering\small\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& Mean & s.d. & Retime & Miss & Min/ & Wall \\
+Arm & $J$ & & on (\%) & timing (\%) & trial & h \\
+\midrule
+\tinput{tables/behaviour.tex}
+\bottomrule
+\end{tabular}\\[3pt]
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Arm & $J\le0.93$ & $J\le0.92$ \\
+\midrule
+\tinput{tables/ttt.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S3. LLM proposer (A4, A5)}
+Model \texttt{claude-sonnet-5-5}, Anthropic Messages API (version header 2023-06-01), no temperature parameter (the API
+rejects it for this model), \texttt{max\_tokens} 8192 (raised from 1536 after truncated responses, before the first A4 run), up to 3 retries with the validator's error as feedback, fallback
+to the seed range. System prompt, verbatim from the call logs:
+\lstinputlisting{tables/system_prompt.txt}
+The user message is one JSON object with \texttt{legal\_space} (levels and envelopes), \texttt{current\_bounds},
+\texttt{summaries} (the last 10 trials) and \texttt{feedback}. One summary, verbatim (A4 seed 0, first window;
+violators truncated to two):
+\lstinputlisting{tables/example_summary.json}
+
+\begin{table}[h]
+\centering\small
+\caption{Model calls per run. Rejected: proposals that failed validation and were retried.}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Arm & Seed & Calls & Rejected & Input k-tok & Output k-tok & Median s \\
+\midrule
+\tinput{tables/calls.tex}
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{S4. Rule proposer (A3)}
+Written before any production data and frozen. $q=A\cdot D$ with $D=T-\min_g \mathrm{WNS}_g$, computed from the
+summaries. Margin $\delta=2\%$; at least 6 valid trials in the window.
+\begin{itemize}
+\item \textbf{R1} (ordered knobs): for the lowest and highest level in range, if that end has $\ge2$ valid trials, the
+rest of the range $\ge2$, and median $q$(end) $>(1+\delta)$ median $q$(rest), drop it. At most one level per knob per
+update; a range keeps at least one level.
+\item \textbf{R2} (clock period, max transition): split the window at the median value ($\ge3$ per side). If the low
+half wins by $\delta$, set the upper bound to the 75th percentile of the window's values; if the high half wins, set
+the lower bound to the 25th percentile.
+\item \textbf{R3} (numeric knobs R2 did not move): if the best trial lies within 5\% of the range width of a bound and
+the bound is not at the envelope, move it outward by 10\% of the envelope width.
+\end{itemize}
+Firings over \upsthree{} updates: R1 \fireone, R2 \firetwo, R3 \firethree; no rule fired in \firenone.
+
+\section*{S5. Every bounds update}
+Clock in ps; levels abbreviated (lo, me, hi, ex; T/F for retiming; no/bo for ungrouping); $t$: trust-region step when
+the proposal was damped; Rej.: rejected attempts before acceptance.
+{\scriptsize\setlength{\tabcolsep}{3.2pt}
+\begin{longtable}{@{}lrrllllllllrrr@{}}
+\caption{All accepted bounds updates of the proposer arms.}\\
+\toprule
+Arm & Seed & Upd. & Clock & Max tr. & Gen & Map & Opt & Ret. & Ungr. & Leak & Volume & $t$ & Rej. \\
+\midrule\endfirsthead
+\toprule
+Arm & Seed & Upd. & Clock & Max tr. & Gen & Map & Opt & Ret. & Ungr. & Leak & Volume & $t$ & Rej. \\
+\midrule\endhead
+\tinput{tables/allbounds.tex}
+\bottomrule
+\end{longtable}}
+
+\section*{S6. Stage B: every routed design}
+Course reference flow (Innovus 21.16) at each design's synthesis clock, data-path optimization restricted to RVT
+cells, in two campaigns: TT (setup and hold on the TT view only) and 3C (the flow as shipped: TT, SS and FF views).
+Routed cell area is divided by 16 to Stage A units (the course ASAP7 layout collateral is scaled $4\times$ in $x$ and
+$y$; at import the reference netlist measures exactly $16\times1251.84$). $D_B$: routed achieved delay by eq.~(1);
+$J_B$ relative to the routed reference of the same campaign. Tran: nets violating the transition limit after
+placement (3C). WNS t/s/f: reg2reg WNS of the 3C database re-timed at the TT, SS and FF views alone. Picked as: arm
+top three, or best design of the run named.
+{\scriptsize\setlength{\tabcolsep}{2.4pt}
+\begin{longtable}{@{}llrrrrrrrrrrl@{}}
+\caption{Stage B results per design, sorted by $J_B$ at TT.}\\
+\toprule
+ & & & & & \multicolumn{3}{c}{TT} & \multicolumn{4}{c}{3C} & \\
+Design & Picked as & $T$ & $f$ & $J$ (A) & $\Delta A$\% & $D_B$ & $J_B$ & $\Delta A$\% & $D_B$ & $J_B$ & Tran & WNS t/s/f \\
+\midrule\endfirsthead
+\toprule
+Design & Picked as & $T$ & $f$ & $J$ (A) & $\Delta A$\% & $D_B$ & $J_B$ & $\Delta A$\% & $D_B$ & $J_B$ & Tran & WNS t/s/f \\
+\midrule\endhead
+\tinput{tables/stageb_designs.tex}
+\bottomrule
+\end{longtable}}
+
+\section*{S7. Reproducibility}
+Genus 21.16, Innovus 21.16, ASAP7 \texttt{asap7sc7p5t\_28} (RVT, TT, NLDM), Python 3.11.4, Optuna 3.3.0, anthropic SDK
+2.14.0. Harness \texttt{tuner.py} v6 (md5 9fe8674c), \texttt{rules\_provider.py} (12e9cc10),
+\texttt{placebo\_provider.py} (6ab3f06c), \texttt{llm\_provider.py} (a372f625 plus four documented edits: model,
+temperature, output limit, objective sentence; deployed file 5911a35a), Stage B harness \texttt{stageb.py} (v1
+96d6657a routed the first 19 designs of the 3C campaign; v3 a63cff0b routed the rest and the TT campaign, re-timed
+each 3C database per view, and leaves the shipped flow unchanged). The search space was frozen on 2026-11-18 from two pilots
+(21 trials); A1--A3 ran first, the A4 prompt and trust region were fixed before the first A4 run, and the A5 donor
+mapping before the first A5 run. Genus is deterministic in this setup: the reference rerun reproduced area and cell
+count exactly. Model calls are not: \nsameprompt{} pairs of byte-identical prompts produced proposals that differ in \samepromptdiff{}
+of eight ranges.
+\end{document}

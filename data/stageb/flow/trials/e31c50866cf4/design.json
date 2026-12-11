@@ -1,0 +1,23 @@
+{
+ "name": "e31c50866cf4",
+ "hash": "e31c50866cf4",
+ "arms": [],
+ "best_of_runs": [
+  "A3_s0"
+ ],
+ "J_A": 0.9228051368385737,
+ "area_A": 1320.23358,
+ "D_A": 332.5,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 300.0,
+  "max_trans_frac": 0.14,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "high",
+  "OPT_EFF": "extreme",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "low"
+ },
+ "views": "all"
+}

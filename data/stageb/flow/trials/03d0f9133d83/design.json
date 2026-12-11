@@ -1,0 +1,21 @@
+{
+ "name": "03d0f9133d83",
+ "hash": "03d0f9133d83",
+ "arms": [
+  "A2"
+ ],
+ "J_A": 0.9155996715571523,
+ "area_A": 1318.2507,
+ "D_A": 330.4,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 300.0,
+  "max_trans_frac": 0.23,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "medium",
+  "OPT_EFF": "extreme",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "low"
+ }
+}

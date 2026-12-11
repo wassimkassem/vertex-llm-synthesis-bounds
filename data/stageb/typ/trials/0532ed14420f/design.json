@@ -1,0 +1,23 @@
+{
+ "name": "0532ed14420f",
+ "hash": "0532ed14420f",
+ "arms": [],
+ "best_of_runs": [
+  "A5_s1"
+ ],
+ "J_A": 0.9024511559573781,
+ "area_A": 1271.60928,
+ "D_A": 337.6,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 284.0,
+  "max_trans_frac": 0.3,
+  "GEN_EFF": "high",
+  "MAP_EFF": "high",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "none",
+  "LEAK_EFF": "medium"
+ },
+ "views": "typ"
+}

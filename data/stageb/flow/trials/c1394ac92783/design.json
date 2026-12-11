@@ -1,0 +1,23 @@
+{
+ "name": "c1394ac92783",
+ "hash": "c1394ac92783",
+ "arms": [],
+ "best_of_runs": [
+  "A1_s1"
+ ],
+ "J_A": 0.9216255402153293,
+ "area_A": 1285.67898,
+ "D_A": 341.0,
+ "status_A": "ok",
+ "config": {
+  "clk_period": 341.0,
+  "max_trans_frac": 0.12,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "medium",
+  "OPT_EFF": "extreme",
+  "retime": false,
+  "auto_ungroup": "none",
+  "LEAK_EFF": "low"
+ },
+ "views": "all"
+}

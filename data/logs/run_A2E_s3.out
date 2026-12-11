@@ -1,0 +1,44 @@
+[A2E s3]   4/60  best J = 0.9634  batch 406 s  vol 1.0000
+[A2E s3]   8/60  best J = 0.9634  batch 558 s  vol 1.0000
+[A2E s3]  12/60  best J = 0.9634  batch 742 s  vol 1.0000
+[A2E s3]  16/60  best J = 0.9301  batch 604 s  vol 1.0000
+[A2E s3]  20/60  best J = 0.9301  batch 829 s  vol 1.0000
+[A2E s3]  24/60  best J = 0.9301  batch 808 s  vol 1.0000
+[A2E s3]  28/60  best J = 0.9301  batch 530 s  vol 1.0000
+[A2E s3]  32/60  best J = 0.9301  batch 813 s  vol 1.0000
+[A2E s3]  36/60  best J = 0.9118  batch 571 s  vol 1.0000
+[A2E s3]  40/60  best J = 0.9010  batch 280 s  vol 1.0000
+[A2E s3]  44/60  best J = 0.8954  batch 347 s  vol 1.0000
+[A2E s3]  48/60  best J = 0.8954  batch 173 s  vol 1.0000
+[A2E s3]  52/60  best J = 0.8954  batch 180 s  vol 1.0000
+[A2E s3]  56/60  best J = 0.8954  batch 189 s  vol 1.0000
+[A2E s3]  60/60  best J = 0.8954  batch 189 s  vol 1.0000
+runs/A1_s0       60 trials  best J 0.9139  cpu 21.2 h  wall 10.4 h  tool errors 0
+runs/A1_s1       60 trials  best J 0.9216  cpu 24.2 h  wall 11.2 h  tool errors 0
+runs/A1_s2       60 trials  best J 0.9080  cpu 22.1 h  wall 9.2 h  tool errors 0
+runs/A1_s3       24 trials  best J 0.9282  cpu 8.3 h  wall 3.7 h  tool errors 0
+runs/A1_s4       24 trials  best J 0.9230  cpu 10.4 h  wall 4.2 h  tool errors 0
+runs/A2E_s0      60 trials  best J 0.9094  cpu 18.5 h  wall 7.9 h  tool errors 0
+runs/A2E_s1      60 trials  best J 0.8879  cpu 25.7 h  wall 10.9 h  tool errors 0
+runs/A2E_s2      60 trials  best J 0.8805  cpu 12.5 h  wall 5.6 h  tool errors 0
+runs/A2E_s3      60 trials  best J 0.8954  cpu 5.8 h  wall 2.0 h  tool errors 0
+runs/A2E_s4      12 trials  best J 1.0277  cpu 3.6 h  wall 1.9 h  tool errors 0
+runs/A2_s0       60 trials  best J 0.9212  cpu 21.4 h  wall 7.8 h  tool errors 0
+runs/A2_s1       60 trials  best J 0.9156  cpu 29.3 h  wall 10.0 h  tool errors 0
+runs/A2_s2       60 trials  best J 0.9223  cpu 21.5 h  wall 8.0 h  tool errors 0
+runs/A2_s3       60 trials  best J 0.9229  cpu 25.5 h  wall 8.6 h  tool errors 0
+runs/A2_s4       60 trials  best J 0.9429  cpu 11.5 h  wall 4.7 h  tool errors 0
+runs/A3_s0       60 trials  best J 0.9228  cpu 34.0 h  wall 10.3 h  tool errors 0
+runs/A3_s1       60 trials  best J 0.9547  cpu 26.4 h  wall 8.4 h  tool errors 0
+runs/A3_s2       60 trials  best J 0.9270  cpu 9.2 h  wall 3.9 h  tool errors 0
+runs/A3_s3       28 trials  best J 0.9312  cpu 10.8 h  wall 3.7 h  tool errors 0
+runs/A3_s4       60 trials  best J 0.9626  cpu 10.7 h  wall 4.0 h  tool errors 0
+runs/A4_s0       60 trials  best J 0.9107  cpu 22.7 h  wall 7.6 h  tool errors 0
+runs/A4_s1       60 trials  best J 0.9099  cpu 29.7 h  wall 9.3 h  tool errors 0
+runs/A4_s2       60 trials  best J 0.9088  cpu 25.6 h  wall 9.2 h  tool errors 0
+runs/A4_s3       60 trials  best J 0.9470  cpu 8.8 h  wall 3.1 h  tool errors 0
+runs/A4_s4       60 trials  best J 0.9429  cpu 10.2 h  wall 3.8 h  tool errors 0
+runs/A5_s0       24 trials  best J 0.9239  cpu 11.6 h  wall 4.1 h  tool errors 0
+runs/A5_s1       20 trials  best J 0.9448  cpu 9.3 h  wall 3.3 h  tool errors 0
+runs/A5_s2       60 trials  best J 0.9540  cpu 8.8 h  wall 3.5 h  tool errors 0
+runs_mock/A4_s9       16 trials  best J 0.9326  cpu 4.2 h  wall 1.5 h  tool errors 0

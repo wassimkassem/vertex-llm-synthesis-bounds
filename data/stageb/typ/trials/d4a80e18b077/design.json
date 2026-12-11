@@ -1,0 +1,25 @@
+{
+ "name": "d4a80e18b077",
+ "hash": "d4a80e18b077",
+ "arms": [
+  "A4"
+ ],
+ "best_of_runs": [
+  "A4_s0"
+ ],
+ "J_A": 0.9106758345273653,
+ "area_A": 1311.55848,
+ "D_A": 330.3,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 294.0,
+  "max_trans_frac": 0.29,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "high",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "none",
+  "LEAK_EFF": "low"
+ },
+ "views": "typ"
+}

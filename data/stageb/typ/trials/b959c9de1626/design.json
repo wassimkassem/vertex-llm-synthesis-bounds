@@ -1,0 +1,25 @@
+{
+ "name": "b959c9de1626",
+ "hash": "b959c9de1626",
+ "arms": [
+  "A1"
+ ],
+ "best_of_runs": [
+  "A1_s0"
+ ],
+ "J_A": 0.9139227695148532,
+ "area_A": 1274.93352,
+ "D_A": 341.0,
+ "status_A": "ok",
+ "config": {
+  "clk_period": 341.0,
+  "max_trans_frac": 0.17,
+  "GEN_EFF": "high",
+  "MAP_EFF": "medium",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "none",
+  "LEAK_EFF": "none"
+ },
+ "views": "typ"
+}

@@ -1,0 +1,21 @@
+{
+ "name": "5b48ef835d2e",
+ "hash": "5b48ef835d2e",
+ "arms": [
+  "A1"
+ ],
+ "J_A": 0.9080230240454474,
+ "area_A": 1296.7452,
+ "D_A": 333.1,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 300.0,
+  "max_trans_frac": 0.29,
+  "GEN_EFF": "high",
+  "MAP_EFF": "medium",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "low"
+ }
+}

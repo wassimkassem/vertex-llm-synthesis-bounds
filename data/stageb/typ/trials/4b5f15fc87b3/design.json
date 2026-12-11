@@ -1,0 +1,23 @@
+{
+ "name": "4b5f15fc87b3",
+ "hash": "4b5f15fc87b3",
+ "arms": [],
+ "best_of_runs": [
+  "A2E_s3"
+ ],
+ "J_A": 0.8954191092942768,
+ "area_A": 1271.11356,
+ "D_A": 335.1,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 263.0,
+  "max_trans_frac": 0.25,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "high",
+  "OPT_EFF": "medium",
+  "retime": false,
+  "auto_ungroup": "none",
+  "LEAK_EFF": "low"
+ },
+ "views": "typ"
+}

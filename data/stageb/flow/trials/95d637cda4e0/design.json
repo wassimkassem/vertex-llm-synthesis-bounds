@@ -1,0 +1,23 @@
+{
+ "name": "95d637cda4e0",
+ "hash": "95d637cda4e0",
+ "arms": [],
+ "best_of_runs": [
+  "A3_s4"
+ ],
+ "J_A": 0.9626085884525349,
+ "area_A": 1106.06796,
+ "D_A": 414.0,
+ "status_A": "ok",
+ "config": {
+  "clk_period": 414.0,
+  "max_trans_frac": 0.24,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "medium",
+  "OPT_EFF": "extreme",
+  "retime": false,
+  "auto_ungroup": "none",
+  "LEAK_EFF": "none"
+ },
+ "views": "all"
+}

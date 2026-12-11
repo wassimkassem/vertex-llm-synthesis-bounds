@@ -1,0 +1,23 @@
+{
+ "name": "0b133ccf1a53",
+ "hash": "0b133ccf1a53",
+ "arms": [],
+ "best_of_runs": [
+  "A2_s2"
+ ],
+ "J_A": 0.9223031634823015,
+ "area_A": 1317.92994,
+ "D_A": 332.9,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 300.0,
+  "max_trans_frac": 0.28,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "high",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "none"
+ },
+ "views": "all"
+}

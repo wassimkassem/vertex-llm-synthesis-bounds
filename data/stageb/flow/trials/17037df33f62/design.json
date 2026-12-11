@@ -1,0 +1,21 @@
+{
+ "name": "17037df33f62",
+ "hash": "17037df33f62",
+ "arms": [
+  "A5"
+ ],
+ "J_A": 0.8766425908263039,
+ "area_A": 1226.16342,
+ "D_A": 340.1,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 300.0,
+  "max_trans_frac": 0.27,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "high",
+  "OPT_EFF": "medium",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "none"
+ }
+}

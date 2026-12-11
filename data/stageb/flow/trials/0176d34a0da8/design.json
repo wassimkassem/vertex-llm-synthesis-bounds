@@ -1,0 +1,23 @@
+{
+ "name": "0176d34a0da8",
+ "hash": "0176d34a0da8",
+ "arms": [],
+ "best_of_runs": [
+  "A1_s4"
+ ],
+ "J_A": 0.9229776727478205,
+ "area_A": 1294.39782,
+ "D_A": 339.2,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 305.0,
+  "max_trans_frac": 0.23,
+  "GEN_EFF": "high",
+  "MAP_EFF": "high",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "low"
+ },
+ "views": "all"
+}

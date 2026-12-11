@@ -1,0 +1,21 @@
+{
+ "name": "84c258a986c3",
+ "hash": "84c258a986c3",
+ "arms": [
+  "A3"
+ ],
+ "J_A": 0.9171695144746934,
+ "area_A": 1312.17084,
+ "D_A": 332.5,
+ "status_A": "timing_fail",
+ "config": {
+  "clk_period": 300.0,
+  "max_trans_frac": 0.18,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "high",
+  "OPT_EFF": "high",
+  "retime": false,
+  "auto_ungroup": "both",
+  "LEAK_EFF": "low"
+ }
+}

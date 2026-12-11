@@ -1,0 +1,42 @@
+{
+ "trial_id": 3,
+ "status": "timing_fail",
+ "settings": {
+  "clk_period": 319.0,
+  "GEN_EFF": "medium",
+  "MAP_EFF": "high",
+  "OPT_EFF": "extreme",
+  "retime": false,
+  "auto_ungroup": "none",
+  "LEAK_EFF": "low",
+  "max_trans_frac": 0.23
+ },
+ "runtime_s": 1513.5,
+ "area": 1355.211,
+ "wns_ps": {
+  "reg2reg": -16.7,
+  "in2reg": 86.5,
+  "reg2out": 189.1,
+  "in2out": null
+ },
+ "tns_ps": {
+  "reg2reg": -1837.1,
+  "in2reg": 0.0,
+  "reg2out": 0.0,
+  "in2out": null
+ },
+ "top_violators": [
+  {
+   "kind": "reg2reg",
+   "startpoint": "sa01_reg[2]/CLK",
+   "endpoint": "sa31_reg[4]/SI",
+   "slack_ps": -17.0
+  },
+  {
+   "kind": "reg2reg",
+   "startpoint": "sa01_reg[2]/CLK",
+   "endpoint": "sa31_reg[1]/SI",
+   "slack_ps": -17.0
+  }
+ ]
+}
